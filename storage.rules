@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() { return request.auth != null; }
+    function role()       { return request.auth.token.role; }
+    function isEditor()   { return isSignedIn() && (role() == 'admin' || role() == 'editor'); }
+    function isViewer()   { return isSignedIn() && role() in ['admin', 'editor', 'viewer']; }
+    function smallEnough() { return request.resource.size < 20 * 1024 * 1024; } // 20 MB
+    function isImage()    { return request.resource.contentType.matches('image/.*'); }
+
+    // Publieke media (bijv. publieke OG-image, publieke thumbnails)
+    match /public/{allPaths=**} {
+      allow read:  if true;
+      allow write: if isEditor() && smallEnough();
+    }
+
+    // Per-user uploads (privé)
+    match /users/{uid}/{allPaths=**} {
+      allow read:  if isSignedIn() && (request.auth.uid == uid || isViewer());
+      allow write: if isSignedIn() && request.auth.uid == uid && smallEnough();
+    }
+
+    // Globale entity-uploads (foto's, attachments bij posts/recipes/etc.)
+    match /entities/{allPaths=**} {
+      allow read:  if isViewer();
+      allow write: if isEditor() && smallEnough();
+    }
+
+    // Thumbnails — gegenereerd door Cloud Function, alleen reads via app
+    match /thumbs/{allPaths=**} {
+      allow read:  if isViewer();
+      allow write: if false; // alleen Cloud Function (Admin SDK)
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

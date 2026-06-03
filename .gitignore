@@ -1,0 +1,60 @@
+# dependencies
+node_modules
+.pnp
+.pnp.js
+functions/nodejs/node_modules
+functions/nodejs/lib
+
+# python
+functions/python/__pycache__
+functions/python/venv
+functions/python/.venv
+*.pyc
+
+# next.js
+.next
+out
+build
+dist
+
+# production
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+*.pem
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# env — NOOIT committen
+.env
+.env.local
+.env.*.local
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+
+# firebase
+.firebase
+.firebaserc.local
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# vercel
+.vercel
+
+# testing
+coverage
+.vitest
+
+# claude code
+.claude/transcripts
+.claude/session.json
