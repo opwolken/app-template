@@ -1,6 +1,6 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import { initializeFirestore, getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 import { getFunctions, type Functions } from "firebase/functions";
 
@@ -18,7 +18,20 @@ const REGION = process.env.NEXT_PUBLIC_FIREBASE_FUNCTIONS_REGION ?? "europe-west
 export const app: FirebaseApp = getApps()[0] ?? initializeApp(config);
 
 export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
+
+// `ignoreUndefinedProperties` lets us pass optional fields as `undefined`
+// (empty form inputs) without Firestore rejecting the write — undefined keys
+// are simply omitted instead of throwing. try/catch guards against Next.js
+// Fast Refresh re-initializing the same app instance.
+function initDb(a: FirebaseApp): Firestore {
+  try {
+    return initializeFirestore(a, { ignoreUndefinedProperties: true });
+  } catch {
+    return getFirestore(a);
+  }
+}
+
+export const db: Firestore = initDb(app);
 export const storage: FirebaseStorage = getStorage(app);
 export const functions: Functions = getFunctions(app, REGION);
 
