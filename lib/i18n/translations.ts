@@ -85,6 +85,22 @@ export const translations = {
       order:       { nl: "Volgorde",               en: "Order" },
     },
   },
+
+  // ─── Icon picker (components/ui/IconPicker) ──────────────────────
+  icons: {
+    choose:      { nl: "Kies een icoon",           en: "Choose an icon" },
+    search:      { nl: "Zoek een icoon…",          en: "Search an icon…" },
+    useExact:    { nl: "Gebruik exact:",           en: "Use exact:" },
+    noResults:   { nl: "Geen iconen gevonden",     en: "No icons found" },
+    searchHint:  { nl: "Typ om te zoeken, of plak een Iconify-naam (bv. lucide:star).", en: "Type to search, or paste an Iconify name (e.g. lucide:star)." },
+    remove:      { nl: "Icoon verwijderen",        en: "Remove icon" },
+  },
+
+  // ─── Theme toggle (components/ui/ThemeToggle) ────────────────────
+  theme: {
+    toDark:      { nl: "Donkere modus",            en: "Dark mode" },
+    toLight:     { nl: "Lichte modus",             en: "Light mode" },
+  },
 } as const;
 
 type DeepStrings<T> = {

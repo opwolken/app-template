@@ -7,6 +7,11 @@ const config: Config = {
     "./hooks/**/*.{ts,tsx}",
     "./lib/**/*.{ts,tsx}",
   ],
+  // Class-based dark mode (toggled via ThemeToggle + the no-flash script).
+  darkMode: "class",
+  // No "stuck hover" on touch devices: hover styles only apply where hover is
+  // actually supported.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

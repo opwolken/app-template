@@ -28,8 +28,10 @@ import { db } from "@/lib/firebase/client";
 export const baseEntitySchema = z.object({
   id: z.string(),
   ownerId: z.string(),
-  createdAt: z.instanceof(Timestamp).optional(),
-  updatedAt: z.instanceof(Timestamp).optional(),
+  // nullish: a freshly written doc briefly has a pending (null) serverTimestamp
+  // before the backend resolves it — tolerate that so realtime reads don't throw.
+  createdAt: z.instanceof(Timestamp).nullish(),
+  updatedAt: z.instanceof(Timestamp).nullish(),
 });
 
 export type BaseEntity = z.infer<typeof baseEntitySchema>;
@@ -44,6 +46,8 @@ export type Filters = Partial<Record<string, unknown>> & { _limit?: number };
 export function entityConverter<T extends BaseEntity>(schema: z.ZodType<T>): FirestoreDataConverter<T> {
   return {
     toFirestore: (data) => {
+      // Strip server-managed fields before writing.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = data;
       return rest as DocumentData;
     },
@@ -91,12 +95,15 @@ export function createEntityService<T extends BaseEntity>(
 
     async create(input: Omit<T, "id" | "createdAt" | "updatedAt">): Promise<string> {
       const id = crypto.randomUUID();
-      await setDoc(docRef(id), {
+      // Write WITHOUT the converter: `toFirestore` strips createdAt/updatedAt,
+      // which would silently drop the serverTimestamp() we set here and leave
+      // the doc without a createdAt — excluding it from every orderBy(createdAt)
+      // query. `id` lives on the ref, so it isn't stored in the body.
+      await setDoc(doc(db, collectionName, id), {
         ...input,
-        id,
-        createdAt: serverTimestamp() as unknown as Timestamp,
-        updatedAt: serverTimestamp() as unknown as Timestamp,
-      } as T);
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
       return id;
     },
 

@@ -71,3 +71,50 @@ Kopieer dit blok voor nieuwe entries:
 - Alternatieven: upstream 1-op-1 kopieren inclusief Claude-aannames; alleen naar de externe repo verwijzen zonder lokale port.
 - Impact: `.github/skills/`, `docs/agents/`, `.scratch/`, `AGENTS.md`, `.github/copilot-instructions.md`, `docs/agent-workflow.md`.
 - Vervolg: zodra de repo een echte remote met issue tracker heeft, `docs/agents/issue-tracker.md` omschakelen van lokale markdown naar GitHub of GitLab. `CONTEXT.md` en `docs/adr/` lazy aanmaken wanneer een skill ze echt nodig heeft.
+
+## 2026-06-08 — Backport van learnings uit recept-app
+
+- Status: uitgevoerd
+- Aangevraagd via: Claude Code (user, na grill-sessie)
+- Branch: `feat/backport-recept-learnings`
+- Context: `recept-app` (parallelle clone van deze template) is sinds 2026-06-03
+  flink doorontwikkeld; deze template stond nog op de initiële commit. Doel: de
+  herbruikbare learnings terugbrengen zonder de template recept-specifiek te maken.
+- Waarom nu: de template profiteert van wat in recept-app bewezen is — vooral
+  latente template-bugs die élke afgeleide app zou erven.
+- Besluit (na grill, leidende keuze = **schone neutrale basis + patronen**):
+  - **Als code (generiek):** drie data-layer-bugfixes (`base.ts` `create()` schreef
+    geen `createdAt`; Firestore-init zonder `ignoreUndefinedProperties`; intolerante
+    timestamp-parse), `useStickyState`, vitest + Firestore-emulator test-harness,
+    dev auth bypass, Iconify icon-system (`Icon`/`IconPicker`), PWA
+    service-worker-registratie + icon-generator, en design-polish: class-based dark
+    mode + `ThemeToggle` + no-flash script, `prefers-reduced-motion`-guard,
+    `hoverOnlyWhenSupported`, `active:scale` press-feedback, en neutrale primitives
+    (`Drawer`, `Chip`, `Stepper`).
+  - **Als skills (gebundelde files) + docs:** `new-mcp-server` (volledige OAuth 2.1
+    + JSON-RPC MCP-scaffold in CJS, auth/transport verbatim gebundeld) en
+    `new-streaming-function` (onRequest + SSE-patroon).
+  - **Als docs (patronen):** RAG-productielessen, AI-extractie, image-resolution,
+    en Cloud-Function-gotchas.
+  - **Bewust NIET overgenomen:** de V14 "Memphis × Etruscan"-look (blijft een
+    referentie-thema, niet de default — token-systeem bleef neutraal), en alle
+    recept-specifieke code (entities, taxonomieën, varianten, capture, migratie).
+- Alternatieven: batteries-included starter mét V14 als default (verworpen — te veel
+  opinie in de basis); alles puur als docs zonder code (verworpen — de data-fixes
+  zijn echte bugs, geen patroon); MCP als levende referentie-code in de template
+  (verworpen — botst met "neutrale basis", vandaar een skill met gebundelde files).
+- Meegenomen template-fixes (nodig voor een schone `next build`, nooit eerder
+  gedraaid): `base.ts` unused-destructure (eslint-disable), `dates.ts` import-type,
+  en `.github` toegevoegd aan `tsconfig.exclude` zodat de gebundelde function-runtime
+  skill-files niet in de app-typecheck belanden.
+- Impact: `lib/entities/base.ts`, `lib/firebase/client.ts`, `hooks/{useAuth,useStickyState}.ts`,
+  `lib/auth/devBypass.ts`, `lib/icons/suggestions.ts`, `components/ui/{Icon,IconPicker,Chip,Stepper,Drawer,ThemeToggle,Button}.tsx`,
+  `components/pwa/ServiceWorkerRegistrar.tsx`, `app/{layout,globals.css}`, `tailwind.config.ts`,
+  `lib/i18n/translations.ts`, `vitest*.config.ts`, `test/`, `scripts/generate-pwa-icons.mjs`,
+  `.github/skills/new-mcp-server/**`, `.github/skills/new-streaming-function/**`, `docs/**`,
+  `package.json`, `.env.example`, `tsconfig.json`.
+- Vervolg: typecheck/lint/unit-tests groen; `next build` rendert pas met echte
+  Firebase-env-vars (ongewijzigd template-gedrag). De `test:rules`-emulatortest is
+  een faithful port, nog niet lokaal tegen de emulator gedraaid. Losstaand: het
+  pre-existing verwijderen van `.github/skills/**` + `.claude/skills/**` in de
+  working tree is bewust ongemoeid gelaten (aparte beslissing).
