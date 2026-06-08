@@ -95,6 +95,12 @@ export const translations = {
     searchHint:  { nl: "Typ om te zoeken, of plak een Iconify-naam (bv. lucide:star).", en: "Type to search, or paste an Iconify name (e.g. lucide:star)." },
     remove:      { nl: "Icoon verwijderen",        en: "Remove icon" },
   },
+
+  // ─── Theme toggle (components/ui/ThemeToggle) ────────────────────
+  theme: {
+    toDark:      { nl: "Donkere modus",            en: "Dark mode" },
+    toLight:     { nl: "Lichte modus",             en: "Light mode" },
+  },
 } as const;
 
 type DeepStrings<T> = {

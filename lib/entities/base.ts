@@ -46,6 +46,8 @@ export type Filters = Partial<Record<string, unknown>> & { _limit?: number };
 export function entityConverter<T extends BaseEntity>(schema: z.ZodType<T>): FirestoreDataConverter<T> {
   return {
     toFirestore: (data) => {
+      // Strip server-managed fields before writing.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = data;
       return rest as DocumentData;
     },

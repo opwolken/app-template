@@ -19,20 +19,34 @@
     --danger:    220  38  38;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface:    18  18  20;
-      --surface-2:  28  28  32;
-      --ink:       240 240 245;
-      --ink-muted: 150 150 160;
-      --accent:    240 240 245;
-      --accent-fg:  18  18  20;
-      --border:    44  44  50;
-    }
+  /* Dark theme — class-based so it can be user-toggled (ThemeToggle) and not
+     only driven by the OS. The no-flash script in app/layout.tsx adds `.dark`
+     to <html> before paint, from the saved choice OR the OS preference. */
+  .dark {
+    --surface:    18  18  20;
+    --surface-2:  28  28  32;
+    --ink:       240 240 245;
+    --ink-muted: 150 150 160;
+    --accent:    240 240 245;
+    --accent-fg:  18  18  20;
+    --border:    44  44  50;
   }
 
   html, body { height: 100%; }
   body {
     @apply bg-surface text-ink font-sans antialiased;
+  }
+}
+
+/* Respect reduced-motion, but keep opacity/colour transitions so fades still
+   read — only movement (transform/layout) is suppressed. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity, background-color, border-color, color, fill, stroke !important;
   }
 }

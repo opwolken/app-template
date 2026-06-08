@@ -15,10 +15,15 @@ export const viewport: Viewport = {
   themeColor:   "#111111",
 };
 
+// Applied before paint so a saved/OS dark choice doesn't flash the light canvas.
+// Falls back to the OS preference when nothing is stored. See ThemeToggle.
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="nl">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <ToastProvider>{children}</ToastProvider>
         <ServiceWorkerRegistrar />
       </body>
