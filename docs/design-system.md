@@ -340,3 +340,43 @@ Mobile-first: begin mobiel, voeg `lg:` toe voor desktop.
 ```
 
 Test op: 390px (iPhone 12 Pro), 414px (iPhone 11), 1440px (MacBook Air 15").
+
+---
+
+## Primitives & interactie-polish
+
+Bovenop de basis-primitives (`Button`, `Input`, `Modal`, `Toast`, `EmptyState`,
+`Skeleton`) levert de template een paar neutrale, herbruikbare bouwstenen —
+geskind op de semantische tokens, dus ze volgen light/dark vanzelf:
+
+| Component | Waarvoor |
+| --- | --- |
+| `Drawer` | Rechts-gedockt paneel (focus-trap, ESC, scroll-lock; iOS-curve slide + fade). |
+| `Chip` | Pill voor tags/meta. `tone="surface" \| "accent" \| "muted"`. |
+| `Stepper` | Compacte numerieke +/- stepper, clamp op `[min,max]`. |
+| `Icon` / `IconPicker` | On-demand Iconify-iconen + live-search picker (zie `lib/icons/suggestions.ts`). |
+| `ThemeToggle` | Light/dark schakelaar; plaats 'm waar je wilt via `className`. |
+
+### Dark mode
+
+Class-based (`darkMode: "class"`). Een no-flash script in `app/layout.tsx` zet
+`.dark` op `<html>` vóór paint, op basis van de opgeslagen keuze óf de
+OS-voorkeur. `ThemeToggle` flipt en bewaart de keuze in `localStorage`.
+
+### Motion & toegankelijkheid
+
+- **`prefers-reduced-motion`**-guard in `globals.css`: beweging (transform/layout)
+  wordt onderdrukt, maar **opacity/kleur-fades blijven** — zo verschijnt een
+  drawer/modal nog steeds netjes i.p.v. "baf" in beeld.
+- **`hoverOnlyWhenSupported`** (tailwind `future`): geen "stuck hover" op touch.
+- **Press-feedback:** interactieve elementen krijgen `active:scale-[0.97]` met
+  expliciete `duration`/`ease` (zie `Button`). Houd transities kort (150–300ms)
+  en richtinggevoelig (enter iets trager dan exit).
+
+### Opinionated thema als referentie
+
+recept-app draait een uitgesproken **"Memphis × Etruscan" (V14)**-skin bovenop
+exact deze tokens (massieve ink-randen, harde offset-shadows, `font-black`).
+Dat is bewust **niet** de default hier — de template blijft neutraal. Wil je een
+sterk eigen karakter, gebruik het als referentie en de `emil-design-eng`-skill
+voor de polish-details; de token-structuur en primitives veranderen niet.

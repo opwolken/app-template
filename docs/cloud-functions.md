@@ -262,3 +262,38 @@ Standaard HttpsError codes:
 - `deadline-exceeded` — timeout
 
 Gebruik deze consistent zodat client-side error handling één pattern volgt.
+
+---
+
+## Hard geleerde lessen (uit recept-app)
+
+Valkuilen die je een halve dag debuggen besparen — allemaal echt tegengekomen bij
+het deployen van 2nd-gen functions:
+
+- **`allUsers`-invoker (org-policy):** een 2nd-gen callable/`onRequest` is niet
+  automatisch publiek aanroepbaar. Firebase zet de `roles/run.invoker`-binding
+  soms niet (vermoedelijk org-policy) → de browser krijgt een **CORS-preflight
+  403**. Fix per functie handmatig:
+  ```bash
+  gcloud run services add-iam-policy-binding <functionName> \
+    --region=europe-west4 --member=allUsers --role=roles/run.invoker
+  ```
+- **Callable vs `onRequest`:** een **callable kan niet streamen** (buffert de hele
+  respons). Wil je token-voor-token output, gebruik dan een `onRequest` met
+  handmatige CORS-allow-list + Bearer-ID-token-verificatie + `text/event-stream`.
+  Zie de `new-streaming-function` skill en `docs/streaming.md`.
+- **Secrets per functie binden:** een secret is pas beschikbaar als je hem op
+  *die* functie bindt (`secrets: [MY_KEY]`). Deelt een gedeelde module (bv. een
+  extractor) een secret, dan moet **elke** functie die de module gebruikt de
+  secret binden — anders is `MY_KEY.value()` leeg op runtime.
+- **Fout-afhandeling = de échte message teruggeven:** wikkel de hele handler in
+  try/catch en geef niet-`HttpsError`-fouten door als `internal` mét de echte
+  message (+ `logger.error`). Anders zie je client-side alleen een generiek
+  "internal" en debug je blind.
+- **Geblokkeerde server-fetches:** sommige sites (Cloudflare/bot-bescherming)
+  geven je server-side `fetch()` een **403** (datacenter-IP). Gooi dan niet, maar
+  val terug op een alternatief (bv. Gemini `url_context`, waarbij Google de
+  pagina zelf ophaalt). Zie `docs/ai-extraction.md`.
+- **Python venv lokaal:** een volledige `firebase deploy` faalt als de
+  `functions/python`-codebase geen lokale venv heeft, ook al wijzig je alleen
+  Node-functions. Deploy gericht (`--only functions:foo`) of zet de venv op.

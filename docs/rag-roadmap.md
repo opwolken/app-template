@@ -194,3 +194,32 @@ Voordeel: geen embeddings nodig, exacte queries.
 Nadeel: Gemini moet de juiste tool kiezen — werkt goed voor structured data, minder voor "wat dacht ik ook alweer over X".
 
 Gebruik RAG voor natuurlijke-taal search in onstructureerde content, tool-use voor structured queries op bekende schema's.
+
+---
+
+## Geleerde lessen (uit recept-app, productie)
+
+Concrete dingen die je boven misschien anders zou inschatten — gevonden tijdens
+het live zetten van Firestore Vector Search in recept-app:
+
+- **Embedding-model:** `text-embedding-004` werd op de Gemini API-key
+  **uitgefaseerd** (`404 models/text-embedding-004 is not found for API version
+  v1beta`). Gebruik `gemini-embedding-001` met **`outputDimensionality: 768`** —
+  dan blijft je bestaande 768-dim vector-index ongewijzigd geldig. COSINE-afstand
+  is schaal-invariant, dus die dimensiereductie is veilig.
+- **Eén trigger vult alles:** laat de `onDocumentWritten`-trigger de embedding
+  zetten bij *elke* write (ook varianten/afgeleiden). Dan hoeven andere
+  schrijfpaden (callables, imports) de embedding niet zelf te zetten — ze erven
+  hem via de trigger. Zo is een nieuw doc meteen doorzoekbaar.
+- **Embedding server-only via rules-split:** splits de collectie-rule in
+  `create`/`update`: `create` verbiedt `embedding` in de payload, `update` eist
+  dat `embedding` ongewijzigd blijft
+  (`request.resource.data.get('embedding', null) == resource.data.get('embedding', null)`).
+  Split i.p.v. één `write`-predikaat, zodat je `resource` nooit dereferencet op
+  een create (waar het null is). Zo kan alleen de Admin SDK (trigger) embeddings
+  schrijven, en blokkeer je niet per ongeluk gewone editor-edits.
+- **Backfill-script** is verplicht voor bestaande docs: één keer alles door de
+  embed-pipeline halen via de Admin SDK. Houd er rekening mee dat een
+  model-/dimensiewissel een volledige re-backfill betekent.
+- **Filteren op afgeleiden:** voeg composite indexes toe (bv. `parentId+status`)
+  als je `findNearest` later wilt combineren met een `where`-filter.
